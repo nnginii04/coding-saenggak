@@ -46,7 +46,7 @@ def test_sandbox_keeps_files_between_runs():
 
 
 class FakeDesigner:
-    """첫 설계는 틀린 정답을 내고, 고침 요청을 받으면 올바른 연습장을 낸다."""
+    """첫 설계는 틀린 정답을 내고, 고침 요청을 받으면 올바른 사다리를 낸다."""
 
     def __init__(self):
         self.fix_calls = 0

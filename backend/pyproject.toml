@@ -1,7 +1,7 @@
 [project]
-name = "saenggak-backend"
+name = "coding-saenggak-backend"
 version = "0.1.0"
-description = "생각연습장 백엔드: 연습장 생성, 실행 검증, 저장"
+description = "코딩생각 백엔드: 사다리 생성, 실행 검증, 저장"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",

@@ -35,7 +35,7 @@ export function AskPage() {
   const running = job !== null && job.status !== "failed";
   return (
     <main className="band create">
-      <h1>생각연습장</h1>
+      <h1>코딩생각</h1>
       <p className="lead">혼자 충분히 고민했는데도 안 풀리는 문제가 있나요? 문제를 넣으면 풀이를 생각의 순서대로 쪼개서, 막힌 곳부터 한 칸씩 도와 드려요. 정답을 한 번에 보여주지 않아요.</p>
       <label className="lbl" htmlFor="problem">막힌 문제</label>
       <textarea id="problem" rows={10} value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="문제 설명, 입력 예, 출력 예를 그대로 붙여넣어 주세요." />
