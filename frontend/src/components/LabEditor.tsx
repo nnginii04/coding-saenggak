@@ -8,6 +8,7 @@ interface Props {
   lab: Lab;
   storeKey: string;
   getPrevCode?: () => string | null; // continue_from 단계에서 학습자가 쓴 코드
+  myCode?: string;                    // 학습자가 처음에 넣은 자기 코드
   onPass?: () => void;
 }
 
@@ -36,7 +37,7 @@ function useEditorKeys(setCode: (v: string) => void) {
   };
 }
 
-export function LabEditor({ lab, storeKey, getPrevCode, onPass }: Props) {
+export function LabEditor({ lab, storeKey, getPrevCode, myCode, onPass }: Props) {
   const [code, setCodeState] = useState(() => load(storeKey + ":code", lab.starter));
   const [stdin, setStdin] = useState(() => load(storeKey + ":stdin", lab.stdin));
   const [out, setOut] = useState("");
@@ -79,6 +80,7 @@ export function LabEditor({ lab, storeKey, getPrevCode, onPass }: Props) {
         <div className="btns">
           <button className="btn main" type="button" onClick={run}>실행</button>
           <button className="btn main" type="button" onClick={grade}>채점</button>
+          {myCode && <button className="btn" type="button" onClick={() => setCode(myCode)}>내 코드로 시작</button>}
           {getPrevCode && <button className="btn" type="button" onClick={() => { const p = getPrevCode(); if (p) setCode(p); }}>이전 단계 내 코드 가져오기</button>}
           <button className="btn" type="button" onClick={() => { setCode(lab.starter); setStdin(lab.stdin); setReports(null); }}>처음 코드로</button>
           <span className="status">{busy}</span>

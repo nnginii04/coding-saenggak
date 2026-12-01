@@ -1,11 +1,16 @@
-"""연습장 검증: 정적 검사 + 실행 검사.
+"""사다리 검증: 정적 검사 + 실행 검사.
 
 규칙 (설계 문서 '생성 파이프라인' 절)
-- 단계 수 6~14, 단계 id 중복 없음
+- 단계 수 6~14, 단계 id 중복 없음, 단계마다 summary
 - blanks 에는 [[정답]] 이 하나 이상
 - 시작 코드와 모범답안은 문법 오류가 없어야 함
 - 모범답안은 모든 테스트를 통과해야 함
 - 시작 코드는 크래시 없이 돌되, 테스트를 통과하면 안 됨 (아무것도 안 해도 통과하는 테스트 방지)
+- 사다리 검사: 바로 앞 단계(cumulative)의 정답은 이번 단계 테스트를 통과하면 안 됨.
+  그래야 단계별 테스트만으로 학습자 코드가 어디서 막혔는지 찾을 수 있다.
+  (앞 단계와 정답이 같은 '복습' 단계는 예외)
+- 누적 검사: 각 단계 정답은 앞선 모든 cumulative 단계의 테스트도 계속 통과해야 함.
+  '(추가 기능 자리)' 같은 임시 문구를 테스트하면 뒤 단계에서 떨어져 위치 찾기가 틀리게 된다.
 - 문제의 실행 예는 마지막 lab 단계의 모범답안으로 재현돼야 함
 """
 import ast
@@ -13,7 +18,7 @@ import re
 from dataclasses import dataclass
 
 from .sandbox import RunResult, run_python
-from .schemas import Lab, LabTest, Workbook
+from .schemas import Ladder, Lab, LabTest
 
 BLANK = re.compile(r"\[\[(.+?)\]\]")
 
@@ -98,23 +103,40 @@ def verify_lab(where: str, lab: Lab, need_solution: bool = True) -> list[Failure
     return out
 
 
-def verify(wb: Workbook) -> list[Failure]:
+def verify(wb: Ladder) -> list[Failure]:
     fails: list[Failure] = []
     if not 6 <= len(wb.steps) <= 14:
-        fails.append(Failure("workbook", "step_count", f"단계가 {len(wb.steps)}개 (6~14개 필요)"))
+        fails.append(Failure("ladder", "step_count", f"단계가 {len(wb.steps)}개 (6~14개 필요)"))
     ids = [s.id for s in wb.steps]
     if len(ids) != len(set(ids)):
-        fails.append(Failure("workbook", "duplicate_id", f"단계 id 중복: {ids}"))
+        fails.append(Failure("ladder", "duplicate_id", f"단계 id 중복: {ids}"))
 
     last_solution = None
+    prev_cumulative = None  # 바로 앞 cumulative 단계의 정답
+    earlier: list[tuple[int, Lab]] = []  # 앞선 cumulative 단계들
     for s in wb.steps:
         where = f"step {s.id}"
+        if not s.summary.strip():
+            fails.append(Failure(where, "summary", "한 줄 요약이 비어 있음"))
         if s.blanks is not None and not BLANK.search(s.blanks):
             fails.append(Failure(where, "blanks", "빈칸 표기 [[정답]] 이 없음"))
         if s.lab:
-            fails += verify_lab(where, s.lab)
-            if s.lab.solution:
+            lab_fails = verify_lab(where, s.lab)
+            fails += lab_fails
+            if s.lab.solution and s.lab.cumulative:
                 last_solution = s.lab.solution
+                if prev_cumulative and prev_cumulative != s.lab.solution and not lab_fails:
+                    if run_tests(prev_cumulative, s.lab)[0]:
+                        fails.append(Failure(where, "not_discriminating",
+                                             "앞 단계 정답만으로도 이 단계 테스트가 통과됨. 이 단계에서 새로 생긴 동작을 확인하는 줄을 expect 에 넣어야 함"))
+                if not lab_fails:
+                    for eid, elab in earlier:
+                        if not run_tests(s.lab.solution, elab)[0]:
+                            fails.append(Failure(where, "regression",
+                                                 f"이 단계 정답이 {eid}단계 테스트를 통과하지 못함. "
+                                                 f"{eid}단계 테스트가 뒤에서 사라지는 임시 출력을 확인하고 있는지 볼 것"))
+                prev_cumulative = s.lab.solution
+                earlier.append((s.id, s.lab))
 
     for i, ex in enumerate(wb.exercises, 1):
         fails += verify_lab(f"exercise {i}", ex.lab, need_solution=False)
@@ -127,3 +149,13 @@ def verify(wb: Workbook) -> list[Failure]:
                 fails.append(Failure("problem", "example_mismatch",
                                      f"실행 예 {k} 를 마지막 단계 정답으로 재현하지 못함. 실제 출력: {r.lines[:40]}"))
     return fails
+
+
+def locate(ladder: Ladder, learner_code: str) -> int | None:
+    """학습자 코드가 처음으로 통과하지 못하는 cumulative 단계 id. 다 통과하면 None.
+    프론트엔드 runner/locate.ts 와 같은 규칙 (그쪽은 브라우저 Pyodide 로 실행)."""
+    for s in ladder.steps:
+        if s.lab and s.lab.cumulative:
+            if not run_tests(learner_code, s.lab)[0]:
+                return s.id
+    return None

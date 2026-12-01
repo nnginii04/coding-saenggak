@@ -1,16 +1,16 @@
 import json
 from pathlib import Path
 
-from app.generator import create_workbook
+from app.generator import create_ladder
 from app.sandbox import run_python
-from app.schemas import Workbook
-from app.verifier import verify
+from app.schemas import Ladder
+from app.verifier import locate, verify
 
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "grade-manager.json"
 
 
-def load_example() -> Workbook:
-    return Workbook.model_validate(json.loads(EXAMPLE.read_text(encoding="utf-8")))
+def load_example() -> Ladder:
+    return Ladder.model_validate(json.loads(EXAMPLE.read_text(encoding="utf-8")))
 
 
 def test_example_passes_verification():
@@ -51,7 +51,7 @@ class FakeDesigner:
     def __init__(self):
         self.fix_calls = 0
 
-    def design(self, problem, level, extra):
+    def design(self, problem, level, code):
         wb = load_example()
         wb.steps[4].lab.solution = "print('틀림')\n"
         return wb
@@ -65,6 +65,38 @@ class FakeDesigner:
 def test_pipeline_fixes_failures():
     d = FakeDesigner()
     statuses = []
-    wb, failures = create_workbook(d, "문제", on_status=lambda s, a: statuses.append(s))
+    wb, failures = create_ladder(d, "문제", on_status=lambda s, a: statuses.append(s))
     assert failures == [] and d.fix_calls == 1
     assert statuses == ["designing", "verifying", "fixing", "verifying"]
+
+
+def test_not_discriminating_test_is_caught():
+    """앞 단계 정답으로도 통과하는 테스트는 위치를 못 찾으므로 잡아야 한다."""
+    wb = load_example()
+    step = next(s for s in wb.steps if s.id == 5)
+    step.lab.starter = "pass\n"               # 시작 코드 검사와 겹치지 않게
+    step.lab.tests[0].expect = ["민수 추가"]  # 4단계 정답도 출력하는 줄
+    kinds = {(f.where, f.kind) for f in verify(wb)}
+    assert ("step 5", "not_discriminating") in kinds
+
+
+def step_solution(wb, sid):
+    return next(s for s in wb.steps if s.id == sid).lab.solution
+
+
+def test_locate_finds_stuck_step():
+    wb = load_example()
+    assert locate(wb, "") == 3                       # 아무것도 없으면 뼈대부터
+    assert locate(wb, step_solution(wb, 5)) == 6     # 전체 보기까지 했으면 점수순에서 막힘
+    assert locate(wb, step_solution(wb, 7)) == 9     # 8단계(실행 예 비교)는 7단계 정답으로 통과
+    assert locate(wb, step_solution(wb, 9)) is None  # 다 했음
+
+
+def test_regression_on_placeholder_output_is_caught():
+    """임시 문구를 확인하는 앞 단계 테스트는 뒤 단계 정답이 통과하지 못한다."""
+    wb = load_example()
+    step3 = next(s for s in wb.steps if s.id == 3)
+    step3.lab.tests[0].stdin = "2\n5"
+    step3.lab.tests[0].expect = ["(전체 보기 자리)", "종료합니다"]
+    kinds = {(f.where, f.kind) for f in verify(wb)}
+    assert ("step 5", "regression") in kinds

@@ -1,4 +1,4 @@
-// 학습자 진행 상황은 브라우저에만 저장한다 (로그인 없음). 연습장마다 키 앞에 slug 를 붙인다.
+// 학습자 진행 상황은 브라우저에만 저장한다 (로그인 없음). 사다리마다 키 앞에 slug 를 붙인다.
 export function load<T>(key: string, fallback: T): T {
   try {
     const v = localStorage.getItem(key);

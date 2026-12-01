@@ -1,4 +1,4 @@
-"""연습장 JSON 스키마 (기준). frontend/src/types.ts 와 같은 모양을 유지한다."""
+"""사다리(단계별 도움) JSON 스키마 (기준). frontend/src/types.ts 와 같은 모양을 유지한다."""
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -36,19 +36,23 @@ class Lab(BaseModel):
     stdin: str = ""
     continue_from: Optional[int] = Field(None, description="'이전 단계 내 코드 가져오기' 대상 단계 id")
     exact: bool = Field(False, description="True면 출력 전체가 expect와 같아야 통과")
+    cumulative: bool = Field(True, description="정답이 최종 프로그램으로 이어지면 True. 위치 찾기와 사다리 검사에 쓴다")
     tests: list[LabTest]
 
 
 class Step(BaseModel):
+    """한 칸. 학습자가 연 만큼만 보인다: think → hint → blanks → code."""
     id: int
-    tab: str = Field(description="상단 탭에 보이는 짧은 이름")
+    tab: str = Field(description="짧은 이름")
+    summary: str = Field(description="'여기까지 알아요'를 고를 때 보이는 한 줄. 학습자가 할 줄 아는지 판단할 수 있게 구체적으로")
     goal: str
     heading: str
     intro: str = ""
     think: list[ThinkQ] = Field(default_factory=list)
     quiz: list[Quiz] = Field(default_factory=list)
-    blanks: Optional[str] = Field(None, description="코드 안의 [[정답]] 을 입력칸으로 바꾼다")
     hint: Optional[str] = None
+    blanks: Optional[str] = Field(None, description="코드 안의 [[정답]] 을 입력칸으로 바꾼다")
+    code: Optional[str] = Field(None, description="이 단계에서 새로 생기는 코드 조각")
     lab: Optional[Lab] = None
     pitfalls: list[str] = Field(default_factory=list)
 
@@ -72,11 +76,11 @@ class Exercise(BaseModel):
     lab: Lab
 
 
-class Workbook(BaseModel):
+class Ladder(BaseModel):
     title: str
     language: Literal["python"] = "python"
     problem: Problem
-    memo_prompts: list[str]
+    memo_prompts: list[str] = Field(default_factory=list)
     steps: list[Step]
     exercises: list[Exercise] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list, description="문제가 모호해서 해석한 부분")
@@ -84,5 +88,5 @@ class Workbook(BaseModel):
 
 class CreateRequest(BaseModel):
     problem: str = Field(max_length=6000)
+    code: Optional[str] = Field(None, max_length=8000, description="학습자가 지금까지 짠 코드")
     level: Literal["beginner", "intermediate"] = "beginner"
-    extra: Optional[str] = Field(None, max_length=1000)

@@ -11,25 +11,28 @@ export interface Lab {
   stdin: string;
   continue_from?: number | null;
   exact: boolean;
+  cumulative: boolean; // 최종 프로그램으로 이어지는 단계면 true (위치 찾기에 사용)
   tests: LabTest[];
 }
 export interface Step {
   id: number;
   tab: string;
+  summary: string; // "여기까지 알아요"를 고를 때 보이는 한 줄
   goal: string;
   heading: string;
   intro?: string;
   think: ThinkQ[];
   quiz: Quiz[];
-  blanks?: string | null;
   hint?: string | null;
+  blanks?: string | null;
+  code?: string | null; // 이 단계에서 새로 생기는 코드 조각
   lab?: Lab | null;
   pitfalls: string[];
 }
 export interface Example { input: string; output: string }
 export interface Problem { statement: string; requirements: string[]; examples: Example[]; extra?: string | null }
 export interface Exercise { title: string; think: ThinkQ[]; hint?: string | null; lab: Lab }
-export interface Workbook {
+export interface Ladder {
   title: string;
   language: "python";
   problem: Problem;
@@ -44,3 +47,5 @@ export interface JobStatus {
   slug?: string;
   errors?: string[];
 }
+
+export interface LadderResponse { ladder: Ladder; learner_code: string | null }

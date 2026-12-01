@@ -17,11 +17,11 @@ export function ProblemCard({ problem, memoPrompts, storeKey }: { problem: Probl
           <div><span className="lbl">출력</span><pre>{ex.output}</pre></div>
         </div>
       ))}
-      <div className="memo">
+      {memoPrompts.length > 0 && <div className="memo">
         <b>생각할 시간: 코드를 쓰기 전에 적어 보세요</b>
         <ol>{memoPrompts.map((p, i) => <li key={i}>{p}</li>)}</ol>
         <textarea value={memo} placeholder="자유롭게 적어 보세요. 이 브라우저에 자동 저장돼요." onChange={(e) => { setMemo(e.target.value); save(storeKey, e.target.value); }} />
-      </div>
+      </div>}
     </section>
   );
 }

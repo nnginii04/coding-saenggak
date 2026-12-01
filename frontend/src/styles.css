@@ -147,3 +147,24 @@ nav.steps{display:flex;gap:6px;overflow-x:auto}
 nav.steps a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line)}
 nav.steps a.done{background:var(--hl);border-color:var(--hl);color:var(--hlink)}
 .think-item{margin:10px 0}
+
+/* 사다리 화면 */
+.where{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wheregrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.ladder{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ladder li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.ladder li.known{background:var(--hl);border-color:var(--hl);color:var(--hlink)}
+.ladder li.known small{color:#3a3f45}
+.ladder li.current{border-color:var(--ink)}
+.ladder li.reset{display:block;background:transparent;border:0;padding:0}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid currentColor;font-weight:800;font-size:14px}
+.t{display:grid}.t small{color:var(--soft);font-size:14px}
+.locate{display:grid;gap:10px;align-content:start}
+.stephead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;padding:0;cursor:pointer;min-height:48px}
+.stephead .tag{font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;border:1px solid var(--line)}
+section.step.known .stephead .tag{background:var(--hl);border-color:var(--hl);color:var(--hlink)}
+section.step.current .stephead .tag{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stepbody{margin-top:16px}
+.hint{border-left:4px solid var(--soft);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.btn.more{margin:12px 0;border-style:dashed}
+@media(max-width:800px){.wheregrid{grid-template-columns:1fr}.ladder li{grid-template-columns:auto minmax(0,1fr)}.ladder li .btn{grid-column:1/-1}}

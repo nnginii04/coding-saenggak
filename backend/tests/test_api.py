@@ -21,4 +21,4 @@ def test_verify_endpoint_accepts_example():
 
 def test_unknown_workbook_404(tmp_path, monkeypatch):
     monkeypatch.setattr("app.store.DB_PATH", str(tmp_path / "t.db"))
-    assert client.get("/api/workbooks/nope").status_code == 404
+    assert client.get("/api/ladders/nope").status_code == 404
