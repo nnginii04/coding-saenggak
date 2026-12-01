@@ -1,0 +1,688 @@
+{
+  "title": "성적 관리 프로그램",
+  "language": "python",
+  "problem": {
+    "statement": "(이름, 점수)를 담을 리스트로 성적을 관리하는 메뉴 프로그램을 만든다.",
+    "requirements": [
+      "(이름, 점수)를 담을 빈 리스트 students를 만들고, 메뉴 출력과 번호 입력을 5(종료)를 고를 때까지 반복합니다.",
+      "1: 이름과 점수를 한 줄에 하나씩 입력받아 add_student(students, name, score)로 추가하고 '민수 추가' 형식으로 출력합니다.",
+      "2, 3: show(students, title)로 출력합니다. 첫 줄 '[제목]', 이어서 '이름 점수', 학생을 한 줄씩. 학생이 없으면 제목 다음에 '등록된 학생이 없습니다'. title 기본값은 '전체 목록', 3은 점수 높은 순 정렬 리스트와 title='점수순'.",
+      "4: 최고, 최저, 평균(소수 첫째 자리 반올림)을 한꺼번에 돌려주는 stats(students)로 '최고 92 / 최저 85 / 평균 88.5' 형식 출력. 학생이 없으면 '등록된 학생이 없습니다'.",
+      "5: '종료합니다'를 출력하고 끝냅니다. 그 밖의 번호에는 '1 ~ 5 중에서 고르세요'를 출력합니다."
+    ],
+    "examples": [
+      {
+        "input": "1\n민수\n85\n1\n지수\n92\n3\n4\n5",
+        "output": "민수 추가\n지수 추가\n[점수순]\n이름 점수\n지수 92\n민수 85\n최고 92 / 최저 85 / 평균 88.5\n종료합니다"
+      }
+    ],
+    "extra": "프로그램을 종료했다가 다시 실행해도 학생 목록이 남아 있게 만든다."
+  },
+  "memo_prompts": [
+    "이 프로그램이 계속 기억하고 있어야 하는 것은?",
+    "이 프로그램이 해야 하는 일을 전부 적으면?",
+    "읽으면서 헷갈리거나 모르는 부분은?"
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "tab": "문제 읽기",
+      "goal": "코드 쓰기 전에 문제를 쪼개기",
+      "heading": "문제를 '기억할 것'과 '할 일'로 나눠요",
+      "intro": "",
+      "think": [
+        {
+          "q": "(이름, 점수)를 담을 빈 리스트 students",
+          "answer": "학생 목록을 기억",
+          "keywords": []
+        },
+        {
+          "q": "5를 고를 때까지 반복",
+          "answer": "메뉴를 계속 보여주기 (반복)",
+          "keywords": []
+        },
+        {
+          "q": "1 → 추가",
+          "answer": "할 일 ①: 추가하기",
+          "keywords": []
+        },
+        {
+          "q": "2, 3 → show",
+          "answer": "할 일 ②③: 보여주기, 정렬해서 보여주기",
+          "keywords": []
+        },
+        {
+          "q": "4 → 최고, 최저, 평균",
+          "answer": "할 일 ④: 계산하기",
+          "keywords": []
+        },
+        {
+          "q": "5 → 종료, 그 밖의 번호",
+          "answer": "할 일 ⑤: 끝내기, 잘못된 입력 처리",
+          "keywords": []
+        }
+      ],
+      "quiz": [
+        {
+          "q": "'5를 고를 때까지 반복'에 어울리는 반복문은?",
+          "options": [
+            {
+              "text": "for i in range(5)",
+              "correct": false,
+              "why": "for는 몇 번 반복할지 정해져 있을 때 써요."
+            },
+            {
+              "text": "while True + break",
+              "correct": true,
+              "why": "언제 끝날지 모르는 반복은 while True, 끝낼 때 break."
+            }
+          ]
+        }
+      ],
+      "blanks": null,
+      "hint": null,
+      "lab": null,
+      "pitfalls": []
+    },
+    {
+      "id": 2,
+      "tab": "데이터 모양",
+      "goal": "데이터를 머릿속에 그림으로 그리기",
+      "heading": "학생 목록은 어떤 모양일까요?",
+      "intro": "",
+      "think": [
+        {
+          "q": "학생 한 명(이름과 점수)을 어떻게 묶을까?",
+          "answer": "(\"민수\", 85) 처럼 튜플로 묶어요",
+          "keywords": [
+            "(",
+            "튜플"
+          ]
+        },
+        {
+          "q": "학생 여러 명은 어디에 담을까?",
+          "answer": "리스트 [ ] 안에 튜플들을 담아요",
+          "keywords": [
+            "[",
+            "리스트",
+            "list"
+          ]
+        }
+      ],
+      "quiz": [],
+      "blanks": null,
+      "hint": null,
+      "lab": {
+        "task": "students를 직접 만들고 출력해 보세요.",
+        "starter": "# 1) 민수 85점, 지수 92점이 들어 있는 students를 직접 만들어 보세요\nstudents = []\n\nprint(students)\n\n# 2) 지수의 이름과 민수의 점수를 꺼내서 출력해 보세요\n# print(students[?][?])\n",
+        "solution": "students=[('민수',85),('지수',92)]\nprint(students)\n",
+        "stdin": "",
+        "continue_from": null,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "",
+            "expect": [
+              "[('민수', 85), ('지수', 92)]"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": []
+    },
+    {
+      "id": 3,
+      "tab": "뼈대",
+      "goal": "기능은 비워두고 반복과 분기만 먼저",
+      "heading": "메뉴가 돌아가는 뼈대부터 만들어요",
+      "intro": "",
+      "think": [
+        {
+          "q": "끝을 모르는 반복은?",
+          "answer": "while True",
+          "keywords": [
+            "whiletrue"
+          ]
+        },
+        {
+          "q": "번호를 받는 건?",
+          "answer": "input()",
+          "keywords": [
+            "input"
+          ]
+        },
+        {
+          "q": "번호마다 다른 일을 시키는 건?",
+          "answer": "if / elif / else",
+          "keywords": [
+            "if"
+          ]
+        },
+        {
+          "q": "반복을 빠져나오는 건?",
+          "answer": "break",
+          "keywords": [
+            "break"
+          ]
+        }
+      ],
+      "quiz": [],
+      "blanks": "students = []\n\n[[while True]]:\n    menu = [[input()]]\n    if menu == [[\"1\"]]:\n        print(\"(추가 기능 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        [[break]]\n    [[else]]:\n        print(\"1 ~ 5 중에서 고르세요\")",
+      "hint": null,
+      "lab": {
+        "task": "뼈대를 보면서 직접 타이핑하세요.",
+        "starter": "# 위 뼈대를 보면서 한 줄씩 직접 쳐 보세요.\n# Tab은 스페이스 4칸, 엔터를 치면 들여쓰기가 자동으로 맞춰져요.\n\n",
+        "solution": "students = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        print(\"(추가 기능 자리)\")\n    elif menu == \"2\":\n        print(\"(전체 보기 자리)\")\n    elif menu == \"3\":\n        print(\"(점수순 자리)\")\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "2\n7\n5",
+        "continue_from": null,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "2\n7\n5",
+            "expect": [
+              "(전체 보기 자리)",
+              "1 ~ 5 중에서 고르세요",
+              "종료합니다"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": [
+        "menu == 5 라고 쓰면 같지 않아요. input()은 항상 글자를 돌려줘요.",
+        "while 아래는 모두 스페이스 4개만큼 들여써야 해요."
+      ]
+    },
+    {
+      "id": 4,
+      "tab": "추가",
+      "goal": "첫 번째 함수 만들기",
+      "heading": "1번, 학생 추가하기",
+      "intro": "",
+      "think": [
+        {
+          "q": "문제가 정해준 함수 이름과 재료는?",
+          "answer": "add_student(students, name, score)",
+          "keywords": [
+            "add_student"
+          ]
+        },
+        {
+          "q": "함수 안에서 할 일은?",
+          "answer": "2가지: 리스트에 넣기, 'OO 추가' 출력",
+          "keywords": []
+        },
+        {
+          "q": "점수를 input()으로 받으면 그대로 둬도 될까?",
+          "answer": "안 돼요. 평균을 계산해야 하니 int()로 바꿔야 해요",
+          "keywords": []
+        }
+      ],
+      "quiz": [],
+      "blanks": null,
+      "hint": "리스트 끝에 넣는 건 append, 넣을 것은 튜플 (name, score).",
+      "lab": {
+        "task": "TODO 두 곳을 채우세요.",
+        "starter": "def add_student(students, name, score):\n    # TODO: 리스트에 (name, score)를 넣고 \"OO 추가\"를 출력하세요\n    pass\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        # TODO: 이름과 점수를 입력받고 add_student를 불러 보세요\n        pass\n    elif menu == \"2\":\n        print(\"(전체 보기 자리)\")\n    elif menu == \"3\":\n        print(\"(점수순 자리)\")\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        print(\"(전체 보기 자리)\")\n    elif menu == \"3\":\n        print(\"(점수순 자리)\")\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "1\n민수\n85\n1\n지수\n92\n5",
+        "continue_from": 3,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\n85\n1\n지수\n92\n5",
+            "expect": [
+              "민수 추가",
+              "지수 추가",
+              "종료합니다"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": [
+        "def만 만들고 부르지 않으면 아무 일도 안 일어나요."
+      ]
+    },
+    {
+      "id": 5,
+      "tab": "보기",
+      "goal": "출력 순서를 그대로 코드로 옮기기",
+      "heading": "2번, 전체 보기",
+      "intro": "",
+      "think": [
+        {
+          "q": "출력 순서는?",
+          "answer": "① [제목] → ② '이름 점수' → ③ 학생 한 명씩",
+          "keywords": []
+        },
+        {
+          "q": "학생이 없으면?",
+          "answer": "[제목] 다음에 '등록된 학생이 없습니다'만 출력",
+          "keywords": []
+        }
+      ],
+      "quiz": [],
+      "blanks": null,
+      "hint": null,
+      "lab": {
+        "task": "show 함수를 만들고 메뉴 2번에서 불러 보세요.",
+        "starter": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\n# TODO: show(students, title) 함수를 만드세요. title의 기본값은 \"전체 목록\"\n\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        # TODO: show를 불러 보세요\n        pass\n    elif menu == \"3\":\n        print(\"(점수순 자리)\")\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        print(\"(점수순 자리)\")\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "2\n1\n민수\n85\n2\n5",
+        "continue_from": 4,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "2\n1\n민수\n85\n2\n5",
+            "expect": [
+              "[전체 목록]",
+              "등록된 학생이 없습니다",
+              "민수 추가",
+              "[전체 목록]",
+              "이름 점수",
+              "민수 85"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": []
+    },
+    {
+      "id": 6,
+      "tab": "점수순",
+      "goal": "이미 만든 함수 재사용하기",
+      "heading": "3번, 점수순 보기",
+      "intro": "",
+      "think": [
+        {
+          "q": "새로 할 일은?",
+          "answer": "정렬된 리스트를 만들어 show에 넘기기",
+          "keywords": []
+        },
+        {
+          "q": "정렬 기준은 몇 번째 칸?",
+          "answer": "[1], 점수",
+          "keywords": [
+            "1",
+            "점수"
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "q": "원본 순서는 유지하려면?",
+          "options": [
+            {
+              "text": "students.sort()",
+              "correct": false,
+              "why": "원본 리스트를 바꿔 버려요."
+            },
+            {
+              "text": "sorted(students)",
+              "correct": true,
+              "why": "원본은 그대로, 정렬된 새 리스트를 돌려줘요."
+            }
+          ]
+        }
+      ],
+      "blanks": null,
+      "hint": null,
+      "lab": {
+        "task": "메뉴 3번 자리를 채우세요.",
+        "starter": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        # TODO: 점수 높은 순으로 정렬한 리스트를 title=\"점수순\"과 함께 show에 넘기세요\n        pass\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        print(\"(통계 자리)\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "1\n민수\n85\n1\n지수\n92\n3\n2\n5",
+        "continue_from": 5,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\n85\n1\n지수\n92\n3\n2\n5",
+            "expect": [
+              "[점수순]",
+              "이름 점수",
+              "지수 92",
+              "민수 85",
+              "[전체 목록]",
+              "이름 점수",
+              "민수 85",
+              "지수 92"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": []
+    },
+    {
+      "id": 7,
+      "tab": "통계",
+      "goal": "값 여러 개를 돌려주는 함수",
+      "heading": "4번, 통계",
+      "intro": "",
+      "think": [
+        {
+          "q": "무엇만 따로 모으면 편할까?",
+          "answer": "점수만 모은 리스트",
+          "keywords": [
+            "점수",
+            "score"
+          ]
+        },
+        {
+          "q": "학생이 0명이면?",
+          "answer": "0으로 나누기 에러, 먼저 비었는지 확인",
+          "keywords": []
+        }
+      ],
+      "quiz": [],
+      "blanks": null,
+      "hint": null,
+      "lab": {
+        "task": "stats를 완성하고 메뉴 4번을 채우세요.",
+        "starter": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    # TODO: 최고, 최저, 평균(소수 첫째 자리)을 한꺼번에 return 하세요\n    pass\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        # TODO: 학생이 없으면 안내, 있으면 stats 결과를 형식대로 출력\n        pass\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "4\n1\n민수\n85\n1\n지수\n92\n4\n5",
+        "continue_from": 6,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "4\n1\n민수\n85\n1\n지수\n92\n4\n5",
+            "expect": [
+              "등록된 학생이 없습니다",
+              "최고 92 / 최저 85 / 평균 88.5"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": [
+        "int()를 빼먹으면 여기서 에러가 나요."
+      ]
+    },
+    {
+      "id": 8,
+      "tab": "실행 예 비교",
+      "goal": "실행 예와 똑같은지 확인",
+      "heading": "입력 예를 그대로 넣어 보기",
+      "intro": "",
+      "think": [],
+      "quiz": [],
+      "blanks": null,
+      "hint": null,
+      "lab": {
+        "task": "7단계 코드를 가져와 실행 예 입력으로 채점하세요.",
+        "starter": "# \"이전 단계 내 코드 가져오기\"를 눌러 7단계에서 쓴 코드를 불러오세요.\n",
+        "solution": "def add_student(students, name, score):\n    students.append((name, score))\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = []\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "1\n민수\n85\n1\n지수\n92\n3\n4\n5",
+        "continue_from": 7,
+        "exact": true,
+        "tests": [
+          {
+            "stdin": "1\n민수\n85\n1\n지수\n92\n3\n4\n5",
+            "expect": [
+              "1. 추가",
+              "2. 전체 보기",
+              "3. 점수순 보기",
+              "4. 통계",
+              "5. 종료",
+              "민수 추가",
+              "1. 추가",
+              "2. 전체 보기",
+              "3. 점수순 보기",
+              "4. 통계",
+              "5. 종료",
+              "지수 추가",
+              "1. 추가",
+              "2. 전체 보기",
+              "3. 점수순 보기",
+              "4. 통계",
+              "5. 종료",
+              "[점수순]",
+              "이름 점수",
+              "지수 92",
+              "민수 85",
+              "1. 추가",
+              "2. 전체 보기",
+              "3. 점수순 보기",
+              "4. 통계",
+              "5. 종료",
+              "최고 92 / 최저 85 / 평균 88.5",
+              "1. 추가",
+              "2. 전체 보기",
+              "3. 점수순 보기",
+              "4. 통계",
+              "5. 종료",
+              "종료합니다"
+            ],
+            "fresh": false,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": []
+    },
+    {
+      "id": 9,
+      "tab": "파일 저장",
+      "goal": "껐다 켜도 데이터가 남게",
+      "heading": "다시 실행해도 학생이 남아 있게",
+      "intro": "",
+      "think": [
+        {
+          "q": "왜 사라질까?",
+          "answer": "변수는 프로그램이 켜져 있는 동안만 메모리에 있어서",
+          "keywords": []
+        },
+        {
+          "q": "어디에 남기지?",
+          "answer": "파일",
+          "keywords": [
+            "파일",
+            "file"
+          ]
+        },
+        {
+          "q": "언제 저장하지?",
+          "answer": "학생을 추가할 때",
+          "keywords": [
+            "추가",
+            "바뀔"
+          ]
+        },
+        {
+          "q": "언제 불러오지?",
+          "answer": "프로그램이 시작할 때",
+          "keywords": [
+            "시작",
+            "처음"
+          ]
+        }
+      ],
+      "quiz": [],
+      "blanks": null,
+      "hint": null,
+      "lab": {
+        "task": "save_students, load_students를 완성하세요.",
+        "starter": "import json\nimport os\n\nDATA_FILE = \"students.json\"\n\n\ndef save_students(students):\n    # TODO: students를 DATA_FILE에 json으로 저장\n    pass\n\n\ndef load_students():\n    # TODO: 파일이 없으면 [] , 있으면 읽어서 튜플 리스트로 돌려주기\n    return []\n\n\ndef add_student(students, name, score):\n    students.append((name, score))\n    # TODO: 여기서 파일에 저장하기\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = []  # TODO: 파일에서 불러오기로 바꾸기\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": "import json\nimport os\n\nDATA_FILE = \"students.json\"\n\n\ndef save_students(students):\n    with open(DATA_FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(students, f, ensure_ascii=False, indent=2)\n\n\ndef load_students():\n    if not os.path.exists(DATA_FILE):\n        return []\n    with open(DATA_FILE, \"r\", encoding=\"utf-8\") as f:\n        return [tuple(s) for s in json.load(f)]\n\n\ndef add_student(students, name, score):\n    students.append((name, score))\n    save_students(students)\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = load_students()\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "stdin": "1\n민수\n85\n1\n지수\n92\n5",
+        "continue_from": 8,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\n85\n1\n지수\n92\n5",
+            "expect": [
+              "민수 추가",
+              "지수 추가"
+            ],
+            "fresh": true,
+            "label": "1번째 실행"
+          },
+          {
+            "stdin": "2\n5",
+            "expect": [
+              "[전체 목록]",
+              "이름 점수",
+              "민수 85",
+              "지수 92"
+            ],
+            "fresh": false,
+            "label": "다시 실행"
+          }
+        ]
+      },
+      "pitfalls": []
+    }
+  ],
+  "exercises": [
+    {
+      "title": "점수 범위 검사 (0 ~ 100)",
+      "think": [
+        {
+          "q": "검사는 어디서?",
+          "answer": "점수를 입력받은 직후",
+          "keywords": []
+        }
+      ],
+      "hint": null,
+      "lab": {
+        "task": "점수 범위 검사 (0 ~ 100)",
+        "starter": "import json\nimport os\n\nDATA_FILE = \"students.json\"\n\n\ndef save_students(students):\n    with open(DATA_FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(students, f, ensure_ascii=False, indent=2)\n\n\ndef load_students():\n    if not os.path.exists(DATA_FILE):\n        return []\n    with open(DATA_FILE, \"r\", encoding=\"utf-8\") as f:\n        return [tuple(s) for s in json.load(f)]\n\n\ndef add_student(students, name, score):\n    students.append((name, score))\n    save_students(students)\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = load_students()\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": null,
+        "stdin": "1\n민수\n150\n-3\n85\n2\n5",
+        "continue_from": null,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\n150\n-3\n85\n2\n5",
+            "expect": [
+              "0 ~ 100 사이로 입력하세요",
+              "0 ~ 100 사이로 입력하세요",
+              "민수 추가",
+              "[전체 목록]",
+              "이름 점수",
+              "민수 85"
+            ],
+            "fresh": true,
+            "label": null
+          }
+        ]
+      }
+    },
+    {
+      "title": "숫자가 아닌 점수 처리",
+      "think": [
+        {
+          "q": "어떤 에러가 나오나요?",
+          "answer": "ValueError",
+          "keywords": [
+            "valueerror"
+          ]
+        }
+      ],
+      "hint": null,
+      "lab": {
+        "task": "숫자가 아닌 점수 처리",
+        "starter": "import json\nimport os\n\nDATA_FILE = \"students.json\"\n\n\ndef save_students(students):\n    with open(DATA_FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(students, f, ensure_ascii=False, indent=2)\n\n\ndef load_students():\n    if not os.path.exists(DATA_FILE):\n        return []\n    with open(DATA_FILE, \"r\", encoding=\"utf-8\") as f:\n        return [tuple(s) for s in json.load(f)]\n\n\ndef add_student(students, name, score):\n    students.append((name, score))\n    save_students(students)\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = load_students()\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": null,
+        "stdin": "1\n민수\nabc\n2\n5",
+        "continue_from": null,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\nabc\n2\n5",
+            "expect": [
+              "점수는 숫자로 입력하세요",
+              "[전체 목록]",
+              "등록된 학생이 없습니다",
+              "종료합니다"
+            ],
+            "fresh": true,
+            "label": null
+          }
+        ]
+      }
+    },
+    {
+      "title": "6번 삭제 메뉴",
+      "think": [
+        {
+          "q": "삭제 후 꼭 할 일은?",
+          "answer": "save_students로 다시 저장",
+          "keywords": [
+            "save",
+            "저장"
+          ]
+        }
+      ],
+      "hint": null,
+      "lab": {
+        "task": "6번 삭제 메뉴",
+        "starter": "import json\nimport os\n\nDATA_FILE = \"students.json\"\n\n\ndef save_students(students):\n    with open(DATA_FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(students, f, ensure_ascii=False, indent=2)\n\n\ndef load_students():\n    if not os.path.exists(DATA_FILE):\n        return []\n    with open(DATA_FILE, \"r\", encoding=\"utf-8\") as f:\n        return [tuple(s) for s in json.load(f)]\n\n\ndef add_student(students, name, score):\n    students.append((name, score))\n    save_students(students)\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = load_students()\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": null,
+        "stdin": "1\n민수\n85\n1\n지수\n92\n6\n민수\n2\n5",
+        "continue_from": null,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\n85\n1\n지수\n92\n6\n민수\n2\n5",
+            "expect": [
+              "6. 삭제",
+              "민수 삭제",
+              "[전체 목록]",
+              "이름 점수",
+              "지수 92"
+            ],
+            "fresh": true,
+            "label": null
+          }
+        ]
+      }
+    },
+    {
+      "title": "등급 붙이기",
+      "think": [
+        {
+          "q": "등급 함수 이름과 재료는?",
+          "answer": "def grade(score):",
+          "keywords": [
+            "grade"
+          ]
+        }
+      ],
+      "hint": null,
+      "lab": {
+        "task": "등급 붙이기",
+        "starter": "import json\nimport os\n\nDATA_FILE = \"students.json\"\n\n\ndef save_students(students):\n    with open(DATA_FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(students, f, ensure_ascii=False, indent=2)\n\n\ndef load_students():\n    if not os.path.exists(DATA_FILE):\n        return []\n    with open(DATA_FILE, \"r\", encoding=\"utf-8\") as f:\n        return [tuple(s) for s in json.load(f)]\n\n\ndef add_student(students, name, score):\n    students.append((name, score))\n    save_students(students)\n    print(f\"{name} 추가\")\n\n\ndef show(students, title=\"전체 목록\"):\n    print(f\"[{title}]\")\n    if not students:\n        print(\"등록된 학생이 없습니다\")\n        return\n    print(\"이름 점수\")\n    for name, score in students:\n        print(name, score)\n\n\ndef stats(students):\n    scores = [score for name, score in students]\n    return max(scores), min(scores), round(sum(scores) / len(scores), 1)\n\n\nstudents = load_students()\n\nwhile True:\n    print(\"1. 추가\")\n    print(\"2. 전체 보기\")\n    print(\"3. 점수순 보기\")\n    print(\"4. 통계\")\n    print(\"5. 종료\")\n    menu = input()\n\n    if menu == \"1\":\n        name = input()\n        score = int(input())\n        add_student(students, name, score)\n    elif menu == \"2\":\n        show(students)\n    elif menu == \"3\":\n        sorted_list = sorted(students, key=lambda s: s[1], reverse=True)\n        show(sorted_list, title=\"점수순\")\n    elif menu == \"4\":\n        if not students:\n            print(\"등록된 학생이 없습니다\")\n        else:\n            hi, lo, avg = stats(students)\n            print(f\"최고 {hi} / 최저 {lo} / 평균 {avg}\")\n    elif menu == \"5\":\n        print(\"종료합니다\")\n        break\n    else:\n        print(\"1 ~ 5 중에서 고르세요\")\n",
+        "solution": null,
+        "stdin": "1\n민수\n95\n1\n지수\n82\n1\n철수\n70\n2\n5",
+        "continue_from": null,
+        "exact": false,
+        "tests": [
+          {
+            "stdin": "1\n민수\n95\n1\n지수\n82\n1\n철수\n70\n2\n5",
+            "expect": [
+              "민수 95 A",
+              "지수 82 B",
+              "철수 70 C"
+            ],
+            "fresh": true,
+            "label": null
+          }
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "슬라이드 실행 예에는 [점수순] 아래 '이름 점수' 줄이 없지만 문제 설명을 따라 출력하는 것으로 해석했다."
+  ]
+}
