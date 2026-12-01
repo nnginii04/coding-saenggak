@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import type { Lab } from "../types";
 import { friendlyError, preloadPython, runPython, type Files } from "../runner/pyWorker";
-import { gradeLab, type TestReport } from "../runner/grade";
+import { describeCall, gradeLab, parseValue, type TestReport } from "../runner/grade";
 import { load, save } from "../storage";
 
 interface Props {
@@ -47,13 +47,16 @@ export function LabEditor({ lab, storeKey, getPrevCode, myCode, onPass }: Props)
   const [files, setFiles] = useState<Files>({});
 
   const setCode = (v: string) => { setCodeState(v); save(storeKey + ":code", v); };
+  const fnTest = lab.tests.find((t) => t.call); // 함수형 lab 이면 첫 함수 호출로 실행해 본다
   const onKeyDown = useEditorKeys(setCode);
 
   const run = async () => {
     setBusy("파이썬 준비 중… 처음 한 번만 몇 초 걸려요"); setReports(null);
     try {
-      const r = await runPython(code, stdin, files);
-      setOut(r.out.join("\n") || "(출력 없음)"); setErr(friendlyError(r));
+      const r = await runPython(code, stdin, files, fnTest ? { name: fnTest.call!, args: fnTest.args } : null);
+      const v = parseValue(r);
+      const ret = fnTest ? `\n${describeCall(fnTest)} 의 반환값: ${v.ok ? JSON.stringify(v.value) : "(없음)"}` : "";
+      setOut(((r.out.join("\n") || (fnTest ? "" : "(출력 없음)")) + ret).trim()); setErr(friendlyError(r));
       if (!r.timeout) setFiles(r.files);
     } catch { setErr("실행기를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."); }
     setBusy("");
@@ -85,19 +88,33 @@ export function LabEditor({ lab, storeKey, getPrevCode, myCode, onPass }: Props)
           <button className="btn" type="button" onClick={() => { setCode(lab.starter); setStdin(lab.stdin); setReports(null); }}>처음 코드로</button>
           <span className="status">{busy}</span>
         </div>
-        <div className="io">
-          <label><span className="lbl">입력값 (한 줄에 하나씩)</span>
-            <textarea className="in" value={stdin} onChange={(e) => { setStdin(e.target.value); save(storeKey + ":stdin", e.target.value); }} />
-          </label>
+        <div className={fnTest ? "io fn" : "io"}>
+          {fnTest ? (
+            <div className="tip">실행하면 <code>{describeCall(fnTest)}</code> 를 불러서 반환값을 보여줘요. 중간값이 궁금하면 함수 안에 print 를 넣어 보세요.</div>
+          ) : (
+            <label><span className="lbl">입력값 (한 줄에 하나씩)</span>
+              <textarea className="in" value={stdin} onChange={(e) => { setStdin(e.target.value); save(storeKey + ":stdin", e.target.value); }} />
+            </label>
+          )}
           <div><span className="lbl">실행 결과</span><pre className="out">{out}</pre><div className="err">{err}</div></div>
         </div>
         {reports && (
           <div className="res">
-            <div className={"sum " + (allOk ? "ok" : "no")}>{allOk ? "모두 통과했어요!" : "아직이에요. ✗ 줄이 출력에 정확히 나와야 해요."}</div>
+            <div className={"sum " + (allOk ? "ok" : "no")}>{allOk ? "모두 통과했어요!" : fnTest ? "아직이에요. ✗ 표시된 호출의 반환값을 확인해 보세요." : "아직이에요. ✗ 줄이 출력에 정확히 나와야 해요."}</div>
             {reports.map((r, i) => (
               <div key={i}>
-                <div className="tip">{r.test.label ?? `${i + 1}번째`} · 입력: {r.test.stdin.split("\n").join(", ") || "없음"}</div>
-                {r.test.expect.map((x, k) => <div key={k} className={"ln " + (k < r.hits ? "ok" : "no")}>{k < r.hits ? "✓" : "✗"} {x}</div>)}
+                {r.test.call ? (
+                  <>
+                    {r.test.label && <div className="tip">{r.test.label}</div>}
+                    <div className={"ln " + (r.ok ? "ok" : "no")}>{r.ok ? "✓" : "✗"} {describeCall(r.test)} → {JSON.stringify(r.test.returns)}</div>
+                    {!r.ok && (() => { const v = parseValue(r.result); return <div className="ln no">　실제 반환값: {v.ok ? JSON.stringify(v.value) : "(없음)"}</div>; })()}
+                  </>
+                ) : (
+                  <>
+                    <div className="tip">{r.test.label ?? `${i + 1}번째`} · 입력: {r.test.stdin.split("\n").join(", ") || "없음"}</div>
+                    {r.test.expect.map((x, k) => <div key={k} className={"ln " + (k < r.hits ? "ok" : "no")}>{k < r.hits ? "✓" : "✗"} {x}</div>)}
+                  </>
+                )}
               </div>
             ))}
           </div>

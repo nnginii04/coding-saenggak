@@ -14,7 +14,7 @@ const ready = loadPyodide({ indexURL: "${PYODIDE}" })
 const HOME = "/home/pyodide";
 onmessage = async (e) => {
   await ready; if (!py) return;
-  const { id, code, lines, files } = e.data;
+  const { id, code, lines, files, call } = e.data;
   const out = [];
   py.setStdout({ batched: s => out.push(s) });
   py.setStderr({ batched: s => out.push(s) });
@@ -24,11 +24,20 @@ onmessage = async (e) => {
     for (const [n, c] of Object.entries(files || {})) py.FS.writeFile(HOME + "/" + n, c);
   } catch (_) {}
   let err = null;
+  let value = null;
   try {
     py.globals.set("_stdin_lines", py.toPy(lines));
     py.runPython("import builtins\\n_it = iter(_stdin_lines)\\ndef _inp(prompt=''):\\n    if prompt: print(prompt, end='')\\n    try:\\n        return next(_it)\\n    except StopIteration:\\n        raise EOFError('NO_MORE_INPUT')\\nbuiltins.input = _inp");
     const g = py.runPython("{'__name__': '__main__'}");
     await py.runPythonAsync(code, { globals: g });
+    if (call) {
+      // 함수형 테스트: 코드를 실행한 뒤 call.name(*call.args) 의 반환값을 JSON 문자열로 돌려준다
+      py.globals.set("_call_ns", g);
+      py.globals.set("_call_args", py.toPy(call.args));
+      const name = JSON.stringify(call.name);
+      py.runPython("import json as _j\\nif " + name + " not in _call_ns or not callable(_call_ns[" + name + "]):\\n    raise NameError('함수 ' + " + name + " + ' 를 찾을 수 없어요')\\n_call_v = _j.dumps(_call_ns[" + name + "](*_call_args), ensure_ascii=False, default=repr)");
+      value = py.globals.get("_call_v");
+    }
   } catch (x) { err = String((x && x.message) || x); }
   const nf = {};
   try {
@@ -37,11 +46,18 @@ onmessage = async (e) => {
       if (py.FS.isFile(py.FS.stat(HOME + "/" + f).mode)) nf[f] = py.FS.readFile(HOME + "/" + f, { encoding: "utf8" });
     }
   } catch (_) {}
-  postMessage({ t: "done", id, out, err, files: nf });
+  postMessage({ t: "done", id, out, err, files: nf, value });
 };`;
 
 export type Files = Record<string, string>;
-export interface RunResult { out: string[]; err: string | null; files: Files; timeout?: boolean }
+export interface RunResult {
+  out: string[];
+  err: string | null;
+  files: Files;
+  timeout?: boolean;
+  value?: string | null; // 함수형 테스트의 반환값 (JSON 문자열)
+}
+export interface Call { name: string; args: unknown[] }
 
 let workerPromise: Promise<Worker> | null = null;
 let chain: Promise<unknown> = Promise.resolve();
@@ -62,7 +78,7 @@ function getWorker(): Promise<Worker> {
 /** 에디터에 처음 들어갈 때 불러 두면 첫 실행이 빨라진다. */
 export function preloadPython(): void { getWorker().catch(() => {}); }
 
-export function runPython(code: string, stdin: string, files: Files = {}): Promise<RunResult> {
+export function runPython(code: string, stdin: string, files: Files = {}, call: Call | null = null): Promise<RunResult> {
   const lines = stdin === "" ? [] : stdin.replace(/\r/g, "").split("\n");
   const job = chain.then(async () => {
     const w = await getWorker();
@@ -72,7 +88,7 @@ export function runPython(code: string, stdin: string, files: Files = {}): Promi
       w.onmessage = (e) => {
         if (e.data.t === "done" && e.data.id === id) { clearTimeout(timer); resolve(e.data as RunResult); }
       };
-      w.postMessage({ id, code, lines, files });
+      w.postMessage({ id, code, lines, files, call });
     });
   });
   chain = job.catch(() => {});

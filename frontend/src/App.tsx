@@ -4,8 +4,9 @@ import type { Ladder, LadderResponse } from "./types";
 import { AskPage } from "./pages/AskPage";
 import { LadderPage } from "./pages/LadderPage";
 import demo from "../../examples/grade-manager.json";
+import demoFn from "../../examples/pick-letters.json";
 
-// 라우팅은 해시로 단순하게: #/ 문제 입력, #/demo 예제, #/l/<slug> 사다리
+// 라우팅은 해시로 단순하게: #/ 문제 입력, #/demo 콘솔형 예제, #/demo-fn 함수형 예제, #/l/<slug> 사다리
 function useHash() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -27,6 +28,7 @@ function RemoteLadder({ slug }: { slug: string }) {
 
 export default function App() {
   const hash = useHash();
+  if (hash.startsWith("#/demo-fn")) return <LadderPage ladder={demoFn as unknown as Ladder} slug="demo-fn" />;
   if (hash.startsWith("#/demo")) return <LadderPage ladder={demo as unknown as Ladder} slug="demo" />;
   const m = hash.match(/^#\/l\/([\w-]+)/);
   if (m) return <RemoteLadder slug={m[1]} />;

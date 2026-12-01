@@ -19,7 +19,8 @@
 ```
 backend/   FastAPI · 생성(generator) · 검증(verifier, sandbox) · 저장(SQLite)
 frontend/  React + Vite + TypeScript · 문제 입력, 사다리 화면 · 브라우저 Python 실행기
-examples/  grade-manager.json  수제 시제품을 스키마로 옮긴 기준 사다리
+examples/  grade-manager.json  입력·출력형 예제 (성적 관리 메뉴 프로그램)
+           pick-letters.json   함수형 예제 (프로그래머스 형식: solution 함수가 return)
 ```
 
 사다리 JSON 스키마의 기준은 `backend/app/schemas.py`이고, `frontend/src/types.ts`가 같은 모양을 따릅니다.
@@ -41,7 +42,9 @@ npm install
 npm run dev                              # http://localhost:5173
 ```
 
-API 키가 없어도 `http://localhost:5173/#/demo`에서 예제 사다리를 바로 써 볼 수 있습니다.
+API 키가 없어도 예제 사다리를 바로 써 볼 수 있습니다.
+- 입력·출력형: `http://localhost:5173/#/demo`
+- 함수형: `http://localhost:5173/#/demo-fn`
 
 ## API
 
@@ -53,6 +56,13 @@ API 키가 없어도 `http://localhost:5173/#/demo`에서 예제 사다리를 �
 | POST | `/api/verify` | 사다리 JSON 직접 검증 |
 
 위치 찾기는 서버가 아니라 브라우저에서 단계별 테스트를 돌려서 합니다 (`frontend/src/runner/locate.ts`).
+
+## 두 가지 문제 형식
+
+| 형식 | 예 | 테스트 |
+| --- | --- | --- |
+| 입력·출력형 | 백준, 부트캠프 콘솔 과제 | `stdin` 을 넣고 출력 줄 `expect` 확인 |
+| 함수형 | 프로그래머스 `solution` | 코드를 실행한 뒤 `call(*args)` 의 반환값이 `returns` 와 같은지 확인 |
 
 ## 검증 규칙
 
@@ -67,6 +77,7 @@ API 키가 없어도 `http://localhost:5173/#/demo`에서 예제 사다리를 �
 
 - [x] 사다리 스키마, 검증기(사다리·누적 검사 포함), 샌드박스, 생성 루프 (가짜 설계자로 테스트)
 - [x] 위치 찾기 (Python 기준 구현 테스트, 브라우저 구현)
+- [x] 함수형 문제 지원 (프로그래머스 형식), 예제 사다리 2개
 - [x] 사다리 화면: 여기까지 알아요, 한 칸씩 열기, 에디터 실행·채점
 - [ ] 실제 Claude API로 문제 5개 생성, 통과율 측정
 - [ ] 내 코드가 왜 틀렸는지 설명 (테스트 결과 + 코드로 LLM 피드백)

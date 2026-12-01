@@ -3,7 +3,16 @@
 export interface ThinkQ { q: string; answer: string; keywords: string[] }
 export interface QuizOption { text: string; correct: boolean; why: string }
 export interface Quiz { q: string; options: QuizOption[] }
-export interface LabTest { stdin: string; expect: string[]; fresh: boolean; label?: string | null }
+// 콘솔형: stdin + expect(출력 줄). 함수형: call(args) 의 반환값이 returns 와 같은지.
+export interface LabTest {
+  stdin: string;
+  expect: string[];
+  call?: string | null;
+  args: unknown[];
+  returns?: unknown;
+  fresh: boolean;
+  label?: string | null;
+}
 export interface Lab {
   task: string;
   starter: string;
@@ -29,8 +38,8 @@ export interface Step {
   lab?: Lab | null;
   pitfalls: string[];
 }
-export interface Example { input: string; output: string }
-export interface Problem { statement: string; requirements: string[]; examples: Example[]; extra?: string | null }
+export interface Example { input: string; output: string; args?: unknown[] | null; returns?: unknown }
+export interface Problem { kind: "console" | "function"; function?: string | null; statement: string; requirements: string[]; examples: Example[]; extra?: string | null }
 export interface Exercise { title: string; think: ThinkQ[]; hint?: string | null; lab: Lab }
 export interface Ladder {
   title: string;

@@ -38,7 +38,7 @@ export function AskPage() {
       <h1>코딩생각</h1>
       <p className="lead">혼자 충분히 고민했는데도 안 풀리는 문제가 있나요? 문제를 넣으면 풀이를 생각의 순서대로 쪼개서, 막힌 곳부터 한 칸씩 도와 드려요. 정답을 한 번에 보여주지 않아요.</p>
       <label className="lbl" htmlFor="problem">막힌 문제</label>
-      <textarea id="problem" rows={10} value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="문제 설명, 입력 예, 출력 예를 그대로 붙여넣어 주세요." />
+      <textarea id="problem" rows={10} value={problem} onChange={(e) => setProblem(e.target.value)} placeholder="문제 설명, 제한사항, 입출력 예를 그대로 붙여넣어 주세요. 프로그래머스처럼 solution 함수를 만드는 문제도 돼요." />
       <label className="lbl" htmlFor="code">지금까지 짠 코드 (선택)</label>
       <textarea id="code" rows={8} spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} placeholder="# 넣으면 내 코드 구조를 살려서 단계를 만들고, 어디서 막혔는지도 찾아 줘요" />
       <div className="row">
@@ -51,7 +51,8 @@ export function AskPage() {
       </div>
       <div className="row">
         <button className="btn main" type="button" disabled={!problem.trim() || running} onClick={submit}>도움 받기</button>
-        <a className="btn" href="#/demo">예제로 써 보기</a>
+        <a className="btn" href="#/demo">예제: 성적 관리 (입력·출력형)</a>
+        <a className="btn" href="#/demo-fn">예제: 글자 이어 붙이기 (함수형)</a>
       </div>
       {job && <p className="status">{STATUS_TEXT[job.status]}{job.attempt > 1 ? ` (${job.attempt}번째 시도)` : ""}</p>}
       {job?.status === "failed" && <ul className="err">{job.errors?.map((e, i) => <li key={i}>{e}</li>)}</ul>}

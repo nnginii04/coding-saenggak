@@ -1,7 +1,7 @@
 """사다리 검증: 정적 검사 + 실행 검사.
 
 규칙 (설계 문서 '생성 파이프라인' 절)
-- 단계 수 6~14, 단계 id 중복 없음, 단계마다 summary
+- 단계 수 4~14 (짧은 문제를 억지로 늘리지 않음), 단계 id 중복 없음, 단계마다 summary
 - blanks 에는 [[정답]] 이 하나 이상
 - 시작 코드와 모범답안은 문법 오류가 없어야 함
 - 모범답안은 모든 테스트를 통과해야 함
@@ -14,6 +14,7 @@
 - 문제의 실행 예는 마지막 lab 단계의 모범답안으로 재현돼야 함
 """
 import ast
+import json
 import re
 from dataclasses import dataclass
 
@@ -42,8 +43,21 @@ def match_lines(lines: list[str], expect: list[str]) -> int:
     return j
 
 
+def same_value(a, b) -> bool:
+    """JSON 으로 왕복시켜 비교 (튜플과 리스트를 같게 본다)."""
+    norm = lambda x: json.loads(json.dumps(x, ensure_ascii=False, default=repr))
+    return norm(a) == norm(b)
+
+
+def describe_call(t: LabTest) -> str:
+    args = ", ".join(json.dumps(a, ensure_ascii=False) for a in t.args)
+    return f"{t.call}({args})"
+
+
 def passes(result: RunResult, test: LabTest, exact: bool) -> bool:
     if result.crashed:
+        return False
+    if test.call is not None and not (result.has_value and same_value(result.value, test.returns)):
         return False
     if match_lines(result.lines, test.expect) != len(test.expect):
         return False
@@ -58,8 +72,14 @@ def run_tests(code: str, lab: Lab) -> tuple[bool, str]:
     for i, t in enumerate(lab.tests):
         if t.fresh or i == 0:
             files = {}
-        r = run_python(code, t.stdin, files)
+        r = run_python(code, t.stdin, files, call=(t.call, t.args) if t.call else None)
         files = r.files
+        if not passes(r, t, lab.exact) and t.call is not None:
+            got = json.dumps(r.value, ensure_ascii=False) if r.has_value else "(반환값 없음)"
+            detail = f"테스트 {i + 1}: {describe_call(t)} 의 기대값 {json.dumps(t.returns, ensure_ascii=False)}, 실제 {got}"
+            if r.error:
+                detail += f", 에러: {r.error}"
+            return False, detail
         if not passes(r, t, lab.exact):
             hit = match_lines(r.lines, t.expect)
             missing = t.expect[hit] if hit < len(t.expect) else "(출력 전체 불일치)"
@@ -105,8 +125,10 @@ def verify_lab(where: str, lab: Lab, need_solution: bool = True) -> list[Failure
 
 def verify(wb: Ladder) -> list[Failure]:
     fails: list[Failure] = []
-    if not 6 <= len(wb.steps) <= 14:
-        fails.append(Failure("ladder", "step_count", f"단계가 {len(wb.steps)}개 (6~14개 필요)"))
+    if not 4 <= len(wb.steps) <= 14:
+        fails.append(Failure("ladder", "step_count", f"단계가 {len(wb.steps)}개 (4~14개 필요)"))
+    if wb.problem.kind == "function" and not wb.problem.function:
+        fails.append(Failure("problem", "function_name", "함수형 문제인데 함수 이름이 없음"))
     ids = [s.id for s in wb.steps]
     if len(ids) != len(set(ids)):
         fails.append(Failure("ladder", "duplicate_id", f"단계 id 중복: {ids}"))
@@ -143,6 +165,13 @@ def verify(wb: Ladder) -> list[Failure]:
 
     if last_solution:
         for k, ex in enumerate(wb.problem.examples, 1):
+            if wb.problem.kind == "function" and ex.args is not None:
+                r = run_python(last_solution, call=(wb.problem.function or "solution", ex.args))
+                if r.crashed or not r.has_value or not same_value(r.value, ex.returns):
+                    got = json.dumps(r.value, ensure_ascii=False) if r.has_value else r.error
+                    fails.append(Failure("problem", "example_mismatch",
+                                         f"입출력 예 {k} 를 마지막 단계 정답으로 재현하지 못함. 기대 {ex.returns!r}, 실제 {got}"))
+                continue
             r = run_python(last_solution, ex.input)
             want = [l for l in ex.output.splitlines() if l.strip()]
             if r.crashed or match_lines(r.lines, want) != len(want):

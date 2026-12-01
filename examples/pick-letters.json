@@ -1,0 +1,408 @@
+{
+  "title": "인덱스로 글자 골라 이어 붙이기",
+  "language": "python",
+  "problem": {
+    "kind": "function",
+    "function": "solution",
+    "statement": "문자열 my_string 과 정수 리스트 index_list 가 주어진다. index_list 에 적힌 인덱스 순서대로 my_string 의 글자를 꺼내 이어 붙인 문자열을 돌려주는 함수 solution 을 만든다.",
+    "requirements": [
+      "my_string 은 영소문자, 길이 1 이상 1,000 이하",
+      "index_list 길이는 1 이상 1,000 이하, 원소는 0 이상 my_string 길이 미만",
+      "index_list 에 같은 인덱스가 여러 번 나올 수 있고, 나온 순서대로 이어 붙인다"
+    ],
+    "examples": [
+      {
+        "input": "",
+        "output": "",
+        "args": [
+          "cvsgiorszzzmrpaqpe",
+          [
+            16,
+            6,
+            5,
+            3,
+            12,
+            14,
+            11,
+            11,
+            17,
+            12,
+            7
+          ]
+        ],
+        "returns": "programmers"
+      },
+      {
+        "input": "",
+        "output": "",
+        "args": [
+          "zpiaz",
+          [
+            1,
+            2,
+            0,
+            0,
+            3
+          ]
+        ],
+        "returns": "pizza"
+      }
+    ],
+    "extra": null
+  },
+  "memo_prompts": [],
+  "steps": [
+    {
+      "id": 1,
+      "tab": "문제 쪼개기",
+      "summary": "입력 두 개(문자열, 인덱스 리스트)와 돌려줄 것(이어 붙인 문자열)을 구분하기",
+      "goal": "무엇이 들어오고 무엇을 돌려주는지",
+      "heading": "들어오는 것과 나가는 것부터",
+      "intro": "",
+      "think": [
+        {
+          "q": "함수에 들어오는 재료 두 개는?",
+          "answer": "my_string(문자열)과 index_list(정수 리스트)",
+          "keywords": [
+            "my_string",
+            "index_list"
+          ]
+        },
+        {
+          "q": "돌려줘야 하는 건?",
+          "answer": "글자들을 이어 붙인 문자열 하나",
+          "keywords": [
+            "문자열",
+            "string"
+          ]
+        },
+        {
+          "q": "\"zpiaz\", [1, 2, 0, 0, 3] 이면 손으로 풀면?",
+          "answer": "p, i, z, z, a → \"pizza\"",
+          "keywords": [
+            "pizza"
+          ]
+        }
+      ],
+      "quiz": [],
+      "hint": "예제 2번을 종이에 손으로 먼저 풀어 보세요. 손으로 한 순서가 곧 코드 순서예요.",
+      "blanks": null,
+      "code": null,
+      "lab": null,
+      "pitfalls": []
+    },
+    {
+      "id": 2,
+      "tab": "문자열 인덱싱",
+      "summary": "my_string[i] 로 i번째 글자 하나를 꺼낼 수 있다는 것 알기",
+      "goal": "글자 하나 꺼내기",
+      "heading": "글자 하나는 어떻게 꺼낼까요?",
+      "intro": "",
+      "think": [
+        {
+          "q": "\"zpiaz\" 에서 인덱스 1의 글자는? (0부터 세요)",
+          "answer": "p",
+          "keywords": [
+            "p"
+          ]
+        },
+        {
+          "q": "파이썬으로 my_string 의 i번째 글자는?",
+          "answer": "my_string[i]",
+          "keywords": [
+            "[i]",
+            "my_string["
+          ]
+        }
+      ],
+      "quiz": [],
+      "hint": "문자열도 리스트처럼 대괄호 [ ] 와 번호로 꺼낼 수 있어요. 번호는 0부터예요.",
+      "blanks": "my_string = \"zpiaz\"\nprint(my_string[[[1]]])   # p",
+      "code": "my_string[index_list[0]]   # 첫 번째 인덱스의 글자",
+      "lab": {
+        "task": "연습: index_list 의 첫 번째 인덱스에 해당하는 글자 하나만 돌려줘 보세요.",
+        "starter": "def solution(my_string, index_list):\n    # TODO: index_list[0] 번째 글자 하나를 return\n    pass\n",
+        "solution": "def solution(my_string, index_list):\n    return my_string[index_list[0]]\n",
+        "stdin": "",
+        "continue_from": null,
+        "exact": false,
+        "cumulative": false,
+        "tests": [
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "zpiaz",
+              [
+                1,
+                2,
+                0,
+                0,
+                3
+              ]
+            ],
+            "returns": "p",
+            "fresh": true,
+            "label": null
+          },
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "abc",
+              [
+                2
+              ]
+            ],
+            "returns": "c",
+            "fresh": true,
+            "label": null
+          }
+        ]
+      },
+      "pitfalls": [
+        "인덱스는 0부터 세요. \"zpiaz\"[1] 은 z 가 아니라 p 예요."
+      ]
+    },
+    {
+      "id": 3,
+      "tab": "함수 뼈대",
+      "summary": "빈 문자열 answer 를 만들고 return 하는 solution 함수 틀 만들기",
+      "goal": "돌려줄 그릇 먼저",
+      "heading": "답을 담을 그릇부터 만들어요",
+      "intro": "",
+      "think": [
+        {
+          "q": "글자를 하나씩 이어 붙이려면 처음에 무엇이 필요할까?",
+          "answer": "아무것도 없는 빈 문자열 \"\"",
+          "keywords": [
+            "\"\"",
+            "빈"
+          ]
+        }
+      ],
+      "quiz": [],
+      "hint": "합계를 구할 때 total = 0 에서 시작하듯, 문자열은 \"\" 에서 시작해요.",
+      "blanks": "def solution(my_string, index_list):\n    answer = [[\"\"]]\n    [[return]] answer",
+      "code": "def solution(my_string, index_list):\n    answer = \"\"\n    return answer\n",
+      "lab": {
+        "task": "빈 문자열을 돌려주는 함수 틀을 만들어 보세요.",
+        "starter": "def solution(my_string, index_list):\n    # TODO: 빈 문자열 answer 를 만들고 return\n    pass\n",
+        "solution": "def solution(my_string, index_list):\n    answer = \"\"\n    return answer\n",
+        "stdin": "",
+        "continue_from": null,
+        "exact": false,
+        "cumulative": true,
+        "tests": [
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "abc",
+              []
+            ],
+            "returns": "",
+            "fresh": true,
+            "label": "index_list 가 비어 있으면 빈 문자열"
+          }
+        ]
+      },
+      "pitfalls": [
+        "return 을 빼먹으면 함수는 None 을 돌려줘요."
+      ]
+    },
+    {
+      "id": 4,
+      "tab": "반복하며 이어 붙이기",
+      "summary": "for i in index_list 로 인덱스를 하나씩 꺼내 answer += my_string[i] 하기",
+      "goal": "반복 + 누적",
+      "heading": "인덱스를 하나씩 꺼내서 이어 붙여요",
+      "intro": "",
+      "think": [
+        {
+          "q": "index_list 의 원소를 하나씩 꺼내려면?",
+          "answer": "for i in index_list:",
+          "keywords": [
+            "for"
+          ]
+        },
+        {
+          "q": "꺼낸 i 로 할 일은?",
+          "answer": "answer 뒤에 my_string[i] 를 이어 붙이기",
+          "keywords": [
+            "+=",
+            "+"
+          ]
+        }
+      ],
+      "quiz": [],
+      "hint": "문자열끼리 + 하면 이어 붙여져요. answer = answer + 글자 를 줄이면 answer += 글자.",
+      "blanks": "    for [[i]] in [[index_list]]:\n        answer [[+=]] my_string[i]",
+      "code": "    for i in index_list:\n        answer += my_string[i]",
+      "lab": {
+        "task": "3단계 틀에 반복문을 넣어 완성해 보세요.",
+        "starter": "def solution(my_string, index_list):\n    answer = \"\"\n    # TODO: index_list 를 돌면서 글자를 answer 에 이어 붙이기\n    return answer\n",
+        "solution": "def solution(my_string, index_list):\n    answer = \"\"\n    for i in index_list:\n        answer += my_string[i]\n    return answer\n",
+        "stdin": "",
+        "continue_from": 3,
+        "exact": false,
+        "cumulative": true,
+        "tests": [
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "zpiaz",
+              [
+                1,
+                2,
+                0,
+                0,
+                3
+              ]
+            ],
+            "returns": "pizza",
+            "fresh": true,
+            "label": null
+          },
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "abc",
+              [
+                2,
+                2,
+                0
+              ]
+            ],
+            "returns": "cca",
+            "fresh": true,
+            "label": "같은 인덱스가 여러 번"
+          }
+        ]
+      },
+      "pitfalls": [
+        "for i in range(len(index_list)) 로 돌면 i 는 인덱스의 '위치'예요. 그때는 my_string[index_list[i]] 로 꺼내야 해요.",
+        "return 을 반복문 안에 넣으면 첫 글자만 붙이고 끝나요."
+      ]
+    },
+    {
+      "id": 5,
+      "tab": "입출력 예 확인",
+      "summary": "문제의 입출력 예 두 개가 모두 맞는지 확인하기",
+      "goal": "제출 전 점검",
+      "heading": "입출력 예로 마지막 확인",
+      "intro": "",
+      "think": [],
+      "quiz": [],
+      "hint": "programmers 예제처럼 긴 입력도 넣어 보세요. 손으로 몇 글자만 따라가 봐도 실수를 찾을 수 있어요.",
+      "blanks": null,
+      "code": null,
+      "lab": {
+        "task": "4단계 코드를 가져와 두 예제로 채점해 보세요.",
+        "starter": "# \"이전 단계 내 코드 가져오기\"를 눌러 4단계 코드를 불러오세요.\n",
+        "solution": "def solution(my_string, index_list):\n    answer = \"\"\n    for i in index_list:\n        answer += my_string[i]\n    return answer\n",
+        "stdin": "",
+        "continue_from": 4,
+        "exact": false,
+        "cumulative": true,
+        "tests": [
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "cvsgiorszzzmrpaqpe",
+              [
+                16,
+                6,
+                5,
+                3,
+                12,
+                14,
+                11,
+                11,
+                17,
+                12,
+                7
+              ]
+            ],
+            "returns": "programmers",
+            "fresh": true,
+            "label": "예제 1"
+          },
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "zpiaz",
+              [
+                1,
+                2,
+                0,
+                0,
+                3
+              ]
+            ],
+            "returns": "pizza",
+            "fresh": true,
+            "label": "예제 2"
+          }
+        ]
+      },
+      "pitfalls": []
+    }
+  ],
+  "exercises": [
+    {
+      "title": "한 줄로 줄여 보기 (join)",
+      "think": [
+        {
+          "q": "글자 여러 개를 한 번에 이어 붙이는 문자열 메서드는?",
+          "answer": "\"\".join(...)",
+          "keywords": [
+            "join"
+          ]
+        }
+      ],
+      "hint": "\"\".join(리스트) 는 리스트 안 문자열을 이어 붙여요. 리스트 컴프리헨션과 함께 써 보세요.",
+      "lab": {
+        "task": "반복문 없이 한 줄로 return 해 보세요.",
+        "starter": "def solution(my_string, index_list):\n    answer = \"\"\n    for i in index_list:\n        answer += my_string[i]\n    return answer\n",
+        "solution": null,
+        "stdin": "",
+        "continue_from": null,
+        "exact": false,
+        "cumulative": true,
+        "tests": [
+          {
+            "stdin": "",
+            "expect": [],
+            "call": "solution",
+            "args": [
+              "zpiaz",
+              [
+                1,
+                2,
+                0,
+                0,
+                3
+              ]
+            ],
+            "returns": "pizza",
+            "fresh": true,
+            "label": null
+          }
+        ]
+      }
+    }
+  ],
+  "notes": []
+}

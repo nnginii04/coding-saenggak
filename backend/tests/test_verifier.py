@@ -100,3 +100,42 @@ def test_regression_on_placeholder_output_is_caught():
     step3.lab.tests[0].expect = ["(전체 보기 자리)", "종료합니다"]
     kinds = {(f.where, f.kind) for f in verify(wb)}
     assert ("step 5", "regression") in kinds
+
+
+# ---------- 함수형(프로그래머스) 문제 ----------
+PICK = Path(__file__).resolve().parents[2] / "examples" / "pick-letters.json"
+
+
+def load_pick() -> Ladder:
+    return Ladder.model_validate(json.loads(PICK.read_text(encoding="utf-8")))
+
+
+def test_function_example_passes_verification():
+    assert verify(load_pick()) == []
+
+
+def test_function_wrong_return_is_caught():
+    wb = load_pick()
+    step = next(s for s in wb.steps if s.id == 4)
+    step.lab.solution = step.lab.solution.replace("answer += my_string[i]", "answer = my_string[i]")
+    kinds = {(f.where, f.kind) for f in verify(wb)}
+    assert ("step 4", "solution_fails") in kinds
+
+
+def test_function_locate():
+    wb = load_pick()
+    skeleton = next(s for s in wb.steps if s.id == 3).lab.solution
+    final = next(s for s in wb.steps if s.id == 4).lab.solution
+    assert locate(wb, "") == 3
+    assert locate(wb, skeleton) == 4
+    assert locate(wb, final) is None
+
+
+def test_sandbox_call_returns_value_and_keeps_prints():
+    r = run_python("def f(a, b):\n    print('hi')\n    return [a, b]\n", call=("f", [1, "x"]))
+    assert r.has_value and r.value == [1, "x"] and r.lines == ["hi"]
+
+
+def test_sandbox_call_missing_function():
+    r = run_python("x = 1\n", call=("solution", []))
+    assert r.crashed and not r.has_value

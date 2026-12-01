@@ -168,3 +168,4 @@ section.step.current .stephead .tag{background:var(--ink);border-color:var(--ink
 .hint{border-left:4px solid var(--soft);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
 .btn.more{margin:12px 0;border-style:dashed}
 @media(max-width:800px){.wheregrid{grid-template-columns:1fr}.ladder li{grid-template-columns:auto minmax(0,1fr)}.ladder li .btn{grid-column:1/-1}}
+.io.fn{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr)}

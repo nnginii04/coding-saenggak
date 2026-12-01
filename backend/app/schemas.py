@@ -1,5 +1,5 @@
 """사다리(단계별 도움) JSON 스키마 (기준). frontend/src/types.ts 와 같은 모양을 유지한다."""
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -23,8 +23,13 @@ class Quiz(BaseModel):
 
 
 class LabTest(BaseModel):
+    """두 가지 방식. 콘솔형: stdin 을 넣고 출력 줄(expect)을 본다.
+    함수형(프로그래머스 같은 문제): 코드를 실행한 뒤 call(*args) 를 불러 반환값이 returns 와 같은지 본다."""
     stdin: str = ""
-    expect: list[str] = Field(description="출력에 이 순서대로 나타나야 하는 줄")
+    expect: list[str] = Field(default_factory=list, description="출력에 이 순서대로 나타나야 하는 줄")
+    call: Optional[str] = Field(None, description="함수형 테스트: 부를 함수 이름 (예: solution)")
+    args: list[Any] = Field(default_factory=list, description="함수형 테스트: 인자 목록")
+    returns: Any = Field(None, description="함수형 테스트: 기대 반환값 (JSON 으로 비교)")
     fresh: bool = Field(False, description="True면 가상 파일을 비우고 실행")
     label: Optional[str] = None
 
@@ -58,11 +63,16 @@ class Step(BaseModel):
 
 
 class Example(BaseModel):
-    input: str
-    output: str
+    """콘솔형은 input/output, 함수형은 args/returns."""
+    input: str = ""
+    output: str = ""
+    args: Optional[list[Any]] = None
+    returns: Any = None
 
 
 class Problem(BaseModel):
+    kind: Literal["console", "function"] = "console"
+    function: Optional[str] = Field(None, description="함수형 문제의 함수 이름 (예: solution)")
     statement: str
     requirements: list[str]
     examples: list[Example] = Field(default_factory=list)

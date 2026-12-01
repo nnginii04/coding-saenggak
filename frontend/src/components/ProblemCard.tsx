@@ -11,7 +11,21 @@ export function ProblemCard({ problem, memoPrompts, storeKey }: { problem: Probl
       <p>{problem.statement}</p>
       <ul className="req">{problem.requirements.map((r, i) => <li key={i}>{r}</li>)}</ul>
       {problem.extra && <div className="extra"><b>추가 도전</b> {problem.extra}</div>}
-      {problem.examples.map((ex, i) => (
+      {problem.kind === "function" ? (
+        <div className="scroll">
+          <table>
+            <thead><tr><th>입력 (인자)</th><th>{problem.function ?? "solution"} 반환값</th></tr></thead>
+            <tbody>
+              {problem.examples.map((ex, i) => (
+                <tr key={i}>
+                  <td><code>{(ex.args ?? []).map((a) => JSON.stringify(a)).join(", ")}</code></td>
+                  <td><code>{JSON.stringify(ex.returns)}</code></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : problem.examples.map((ex, i) => (
         <div className="runex" key={i}>
           <div><span className="lbl">입력</span><pre>{ex.input}</pre></div>
           <div><span className="lbl">출력</span><pre>{ex.output}</pre></div>

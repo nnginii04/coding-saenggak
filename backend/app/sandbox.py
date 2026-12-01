@@ -25,9 +25,20 @@ def _inp(prompt=""):
         raise EOFError("NO_MORE_INPUT")
 builtins.input = _inp
 _code = open("__code__.py", encoding="utf-8").read()
-exec(compile(_code, "<exec>", "exec"), {"__name__": "__main__"})
+_g = {"__name__": "__main__"}
+exec(compile(_code, "<exec>", "exec"), _g)
+import os as _os, sys as _sys
+if _os.path.exists("__call__.json"):
+    _c = json.load(open("__call__.json", encoding="utf-8"))
+    if _c["name"] not in _g or not callable(_g[_c["name"]]):
+        raise NameError(f"함수 {_c['name']} 를 찾을 수 없어요")
+    _r = _g[_c["name"]](*_c["args"])
+    _sys.stdout.flush()
+    print(MARK + json.dumps(_r, ensure_ascii=False, default=repr))
 '''
-INTERNAL = {"__stdin__.json", "__code__.py", "__runner__.py"}
+MARK = "\x00__RESULT__"
+RUNNER = RUNNER.replace("MARK", repr(MARK))
+INTERNAL = {"__stdin__.json", "__code__.py", "__runner__.py", "__call__.json"}
 
 
 @dataclass
@@ -36,6 +47,8 @@ class RunResult:
     error: str | None = None
     files: dict[str, str] = field(default_factory=dict)
     timeout: bool = False
+    value: object = None        # 함수형 테스트의 반환값 (JSON 으로 왕복한 값)
+    has_value: bool = False
 
     @property
     def crashed(self) -> bool:
@@ -43,7 +56,9 @@ class RunResult:
         return self.timeout or (self.error is not None and "NO_MORE_INPUT" not in self.error)
 
 
-def run_python(code: str, stdin: str = "", files: dict[str, str] | None = None, timeout: float = 5.0) -> RunResult:
+def run_python(code: str, stdin: str = "", files: dict[str, str] | None = None, timeout: float = 5.0,
+               call: tuple[str, list] | None = None) -> RunResult:
+    """call=(함수 이름, 인자) 를 주면 코드를 실행한 뒤 그 함수를 불러 반환값을 돌려준다."""
     lines = stdin.replace("\r", "").split("\n") if stdin else []
     with tempfile.TemporaryDirectory() as d:
         for name, content in (files or {}).items():
@@ -55,6 +70,9 @@ def run_python(code: str, stdin: str = "", files: dict[str, str] | None = None, 
             f.write(code)
         with open(os.path.join(d, "__runner__.py"), "w", encoding="utf-8") as f:
             f.write(RUNNER)
+        if call is not None:
+            with open(os.path.join(d, "__call__.json"), "w", encoding="utf-8") as f:
+                json.dump({"name": call[0], "args": call[1]}, f, ensure_ascii=False)
         env = {"PYTHONIOENCODING": "utf-8", "PATH": os.environ.get("PATH", "")}
         try:
             p = subprocess.run(
@@ -78,4 +96,10 @@ def run_python(code: str, stdin: str = "", files: dict[str, str] | None = None, 
         if p.returncode != 0:
             tail = [l for l in p.stderr.strip().splitlines() if l.strip()]
             err = tail[-1] if tail else f"exit {p.returncode}"
-        return RunResult(lines=[l.rstrip() for l in p.stdout.splitlines()], error=err, files=new_files)
+        lines, value, has_value = [], None, False
+        for l in p.stdout.splitlines():
+            if l.startswith(MARK):
+                value, has_value = json.loads(l[len(MARK):]), True
+            else:
+                lines.append(l.rstrip())
+        return RunResult(lines=lines, error=err, files=new_files, value=value, has_value=has_value)
